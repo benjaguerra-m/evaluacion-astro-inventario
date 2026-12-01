@@ -207,7 +207,7 @@ function renderDependencyTable(a: AnalyzedArticle, moneda: string): string {
     <tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>`;
 }
 
-function renderImpactList(a: AnalyzedArticle): string {
+export function renderImpactList(a: AnalyzedArticle): string {
   if (!a.impactoSiFalta.length) return '<p class="text-sm text-slate-500">Ningún artículo depende de este.</p>';
   const tone = a.afectaAOtrosActualmente ? 'border-orange-200 bg-orange-50' : 'border-slate-200';
   return `<ul class="space-y-1.5">${a.impactoSiFalta

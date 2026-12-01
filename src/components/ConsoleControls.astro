@@ -86,6 +86,10 @@ const quick = [
       <input id="alerts-only-toggle" type="checkbox" class="size-4 rounded border-slate-300" />
       Solo con alertas
     </label>
+    <label class="inline-flex cursor-pointer items-center gap-2 text-sm">
+      <input id="low-stock-toggle" type="checkbox" class="size-4 rounded border-slate-300" />
+      Solo bajo mínimo
+    </label>
     <button id="reset-filters-btn" type="button" class={`px-3 py-1.5 text-sm ${outlineBtn}`}>Limpiar filtros</button>
     <p id="results-count" class="text-sm text-slate-600" aria-live="polite">Mostrando {total} de {total} artículos</p>
     <p id="active-filters" class="text-xs text-slate-500"></p>

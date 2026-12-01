@@ -7,6 +7,7 @@ import {
   renderDetailBody,
   renderDetailHeader,
   renderEmptyState,
+  renderImpactList,
   renderTable,
 } from './consoleRenderers';
 import type {
@@ -23,6 +24,7 @@ interface State {
   categoria: string;
   estado: AvailabilityStatus | 'todos';
   soloAlertas: boolean;
+  soloBajoMinimo: boolean;
   sortBy: SortField;
   sortDir: SortDirection;
   view: View;
@@ -53,6 +55,9 @@ export function initInventoryConsole(): void {
     sort: $<HTMLSelectElement>('sort-select'),
     sortDir: $<HTMLButtonElement>('sort-dir-btn'),
     alerts: $<HTMLInputElement>('alerts-only-toggle'),
+    lowStock: $<HTMLInputElement>('low-stock-toggle'),
+    impactSelect: document.getElementById('impact-sim-select') as HTMLSelectElement | null,
+    impactOutput: document.getElementById('impact-sim-output'),
     reset: $<HTMLButtonElement>('reset-filters-btn'),
     count: $<HTMLElement>('results-count'),
     active: $<HTMLElement>('active-filters'),
@@ -73,6 +78,7 @@ export function initInventoryConsole(): void {
     categoria: 'todas',
     estado: 'todos',
     soloAlertas: false,
+    soloBajoMinimo: false,
     sortBy: 'nombre',
     sortDir: 'asc',
   } as const;
@@ -108,16 +114,25 @@ export function initInventoryConsole(): void {
     el.status.value = state.estado;
     el.sort.value = state.sortBy;
     el.alerts.checked = state.soloAlertas;
+    el.lowStock.checked = state.soloBajoMinimo;
   };
 
   /** Resalta KPI, pills rápidas y botones de vista según el estado actual. */
   const syncActiveVisuals = (): void => {
     const noFilters =
-      state.estado === 'todos' && !state.soloAlertas && !state.query.trim() && state.categoria === 'todas';
+      state.estado === 'todos' &&
+      !state.soloAlertas &&
+      !state.soloBajoMinimo &&
+      !state.query.trim() &&
+      state.categoria === 'todas';
     document.querySelectorAll<HTMLElement>('[data-kpi-card]').forEach((card) => {
       const key = card.dataset.kpiCard;
       const on =
-        key === 'all' ? noFilters : key === 'alertas' ? state.soloAlertas : key === state.estado && !state.soloAlertas;
+        key === 'all'
+          ? noFilters
+          : key === 'alertas'
+            ? state.soloAlertas && !state.soloBajoMinimo
+            : key === state.estado && !state.soloAlertas && !state.soloBajoMinimo;
       setActive(card, on, RING, []);
     });
     document.querySelectorAll<HTMLElement>('[data-quick-estado]').forEach((pill) => {
@@ -136,8 +151,17 @@ export function initInventoryConsole(): void {
       state.categoria !== 'todas' && `categoría ${state.categoria}`,
       state.estado !== 'todos' && `estado ${state.estado}`,
       state.soloAlertas && 'solo con alertas',
+      state.soloBajoMinimo && 'solo bajo mínimo',
     ].filter(Boolean);
     return active.length ? `Filtros activos: ${active.join(' · ')}` : '';
+  };
+
+  const renderImpactSim = (): void => {
+    if (!el.impactOutput) return;
+    const selected = el.impactSelect ? analysis.porId[el.impactSelect.value] : undefined;
+    el.impactOutput.innerHTML = selected
+      ? renderImpactList(selected)
+      : '<p class="text-xs text-slate-500">Ningún artículo tiene dependientes.</p>';
   };
 
   const render = (): void => {
@@ -172,6 +196,8 @@ export function initInventoryConsole(): void {
   el.sort.addEventListener('change', () => update({ sortBy: el.sort.value as SortField }));
   el.sortDir.addEventListener('click', () => update({ sortDir: state.sortDir === 'asc' ? 'desc' : 'asc' }));
   el.alerts.addEventListener('change', () => update({ soloAlertas: el.alerts.checked }));
+  el.lowStock.addEventListener('change', () => update({ soloBajoMinimo: el.lowStock.checked }));
+  el.impactSelect?.addEventListener('change', renderImpactSim);
   el.reset.addEventListener('click', resetFilters);
   el.viewTable.addEventListener('click', () => update({ view: 'table' }));
   el.viewCards.addEventListener('click', () => update({ view: 'cards' }));
@@ -196,6 +222,7 @@ export function initInventoryConsole(): void {
     const kpi = hit('[data-kpi-estado]');
     if (kpi) return filterBy({ estado: kpi.dataset.kpiEstado as AvailabilityStatus });
     if (hit('[data-kpi-alertas]')) return filterBy({ soloAlertas: true });
+    if (hit('[data-filter-low-stock]')) return filterBy({ soloBajoMinimo: true });
     const quick = hit('[data-quick-estado]');
     if (quick) return update({ estado: quick.dataset.quickEstado as State['estado'] });
     const open = hit('[data-open-detail]');
@@ -203,5 +230,6 @@ export function initInventoryConsole(): void {
   });
 
   syncControls();
+  renderImpactSim();
   render();
 }

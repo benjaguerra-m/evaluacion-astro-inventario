@@ -20,7 +20,7 @@ npm install
 # 2. Levantar el entorno de desarrollo
 npm run dev
 
-# 3. Ejecutar los tests unitarios (31 pruebas)
+# 3. Ejecutar los tests unitarios (34 pruebas)
 npm test
 
 # 4. Compilar para producción
@@ -83,8 +83,8 @@ El detalle completo está en [`docs/REGLAS-NEGOCIO.md`](docs/REGLAS-NEGOCIO.md):
 | Caso | Artículos / Ejemplos | Resultado esperado y verificado |
 |---|---|---|
 | Stock normal, riesgo y bajo mínimo | `INS-001`, `INS-004` (`2 < 4`), `INS-006` (`6 < 10`), `INS-008` (`3 >= 2`) | `INS-006` es `Disponible` con alerta de escasez; `INS-008` está en riesgo sin escasez |
-| Sin stock y estado inconsistente | `INS-005` (`stock: 0`, declarado `"Disponible"`) | `Sin disponibilidad` + alertas `SIN_STOCK` y `ESTADO_INCONSISTENTE` |
-| Stock negativo o texto inválido | `INS-012` (`-4`), `INS-023` (`"pendiente"`) | Normalizados a `0`, estado `Inválido`, alerta `STOCK_INVALIDO` |
+| Sin stock y estado inconsistente | `INS-005` (`0`), `INS-012` (`0`, mín. `3`, ambos declarados `"Disponible"`) | `Sin disponibilidad` + alertas `SIN_STOCK` y `ESTADO_INCONSISTENTE` (`INS-012` además `STOCK_BAJO_MINIMO`) |
+| Stock inválido (texto, sin valores negativos en catálogo) | `INS-023` (`"pendiente"`) | Normalizado a `0`, estado `Inválido`, alerta `STOCK_INVALIDO` (ningún producto del JSON tiene stock negativo) |
 | Costo faltante y registro incompleto | `INS-013` (`null`), `INS-022` (sin campos opcionales) | `INS-013` es `Inválido`; `INS-022` es `Disponible` con alerta `REGISTRO_INCOMPLETO` |
 | Costos extremos y textos extensos | `INS-007` (`$0.05`), `INS-008` (`$185,000.00`), `INS-009` | Formateo monetario limpio y truncado/ajuste sin desbordar la UI |
 | Kit estándar (excluye estuche) | `KIT-014` (`42 + 2×14`, `CNT-010` al `0%`) | `$70.00` (confiable) |
@@ -92,3 +92,15 @@ El detalle completo está en [`docs/REGLAS-NEGOCIO.md`](docs/REGLAS-NEGOCIO.md):
 | Dependencia inexistente | `KIT-019` → `INS-999` | Estado `Fuera de stock`, costo parcial `$93.50` (`COSTO_INCOMPLETO`) |
 | Dependencia circular | `KIT-020` ↔ `CMP-021` | Estado `Inválido`, ruta `KIT-020 → CMP-021 → KIT-020` |
 | Impacto en cascada y relación inversa | `INS-005`; `INS-023` (`KIT-999`) | `INS-005` bloquea directamente a `KIT-015`, `CMP-017` e indirectamente a `KIT-018` |
+
+## Apartado C — Análisis de inventario en la consola
+
+El panel **Análisis de inventario y alertas críticas** ([`CriticalAlertsPanel.astro`](src/components/CriticalAlertsPanel.astro)) y la barra de filtros ([`ConsoleControls.astro`](src/components/ConsoleControls.astro)) cubren explícitamente los 7 puntos requeridos:
+
+1. **Stock inferior al mínimo:** listado directo + filtro dedicado `Solo bajo mínimo` (`soloBajoMinimo`).
+2. **Artículos sin disponibilidad / fuera de stock:** listado agrupado + filtro rápido por estado.
+3. **Costo de elementos individuales:** rango y valoración total individual, más detalle unitario por artículo.
+4. **Costo acumulado de kits o paquetes:** desglose por dependencia (con regla de estuche `0 %` y carcasa `+10 %` del total de insumos).
+5. **Dependencias faltantes:** detección y chips clicables (`KIT-019 → falta INS-999`).
+6. **Dependencias circulares:** detección de ciclos con ruta exacta (`KIT-020 → CMP-021 → KIT-020`).
+7. **Impacto al faltar un insumo:** simulador interactivo en el panel y sección de impacto en cada ficha técnica (afectados directos e indirectos).

@@ -27,8 +27,8 @@ El trabajo se planificó etapa por etapa, definiendo primero las reglas propias 
 
 Se acordó inicializar Astro + Tailwind CSS v4.3 y generar el esquema TypeScript tolerante (`src/types/inventory.ts`) junto con un archivo JSON tipo API (`src/data/inventory.json`) ambientado en **Equipamiento Técnico y Diagnóstico de Campo**, con **24 artículos** que cubren de forma explícita todas las situaciones problemáticas exigidas:
 
-- Artículos sin stock y estado declarado contradictorio (`INS-005`).
-- Cantidades negativas (`INS-012` con `-4`) y valores no numéricos (`INS-023` con `"pendiente"`).
+- Artículos sin stock y estado declarado contradictorio (`INS-005`, `INS-012`).
+- Valores de stock inválidos no numéricos (`INS-023` con `"pendiente"`), manteniendo **cero stocks negativos** en el catálogo a pedido expreso del estudiante (el motor sigue normalizando cualquier negativo externo en forma defensiva).
 - Costos nulos (`INS-013`) y costos extremos (`INS-007` `$0.05` y `INS-008` `$185,000.00`).
 - Dependencias inexistentes (`KIT-019` → `INS-999`) y relaciones inversas inconsistentes (`INS-023` → `KIT-999`).
 - Dependencias circulares (`KIT-020` ↔ `CMP-021`).
@@ -51,6 +51,9 @@ Se acordó inicializar Astro + Tailwind CSS v4.3 y generar el esquema TypeScript
 4. **Etapa 5 (Auditoría final y entregables):**
    > *"Sí, prosigamos."*
 
+5. **Corrección final de datos y cobertura explícita del Apartado C:**
+   > *"No quiero tener productos los cuales tengan stock en negativo. Necesito que sí o sí haga como el apartado C. Análisis de inventario pide: Identificar artículos con stock inferior al mínimo. Detectar artículos sin disponibilidad. Calcular el costo de los elementos individuales. Calcular el costo acumulado de kits o paquetes. Identificar dependencias faltantes. Detectar dependencias circulares. Mostrar qué otros elementos pueden verse afectados cuando falta un insumo."*
+
 ---
 
 ## 4. Errores detectados en las respuestas de la IA y hallazgos de auditoría
@@ -61,6 +64,7 @@ Se acordó inicializar Astro + Tailwind CSS v4.3 y generar el esquema TypeScript
 4. **Desborde visual y corte de IDs en pantallas medianas (~860 px):** La tabla inicial usaba `table-fixed` sin `whitespace-nowrap` en la columna `ID`, partiendo códigos como `INS-012` en dos líneas y apretando el botón de acción.
 5. **Duplicación de marcado y estilos (violación parcial de DRY):** Antes de la refactorización, `KpiCards.astro` repetía 6 tarjetas HTML similares, `CriticalAlertsPanel.astro` repetía 4 secciones, y `consoleClient.ts` mezclaba lógica de estado/eventos con renderizado HTML y etiquetas duplicadas respecto de los componentes Astro.
 6. **Inconsistencia menor en KPI "Bajo mínimo" y validaciones defensivas:** La sexta tarjeta KPI mostraba el conteo de `bajoMinimo` pero al hacer clic filtraba por `soloAlertas` (`11` artículos); además, en la auditoría final se detectó que un registro malformado sin campo `nombre` habría dejado un texto vacío y que el resumen de costo parcial en el modal podía enfatizarse mejor.
+7. **Stock negativo remanente en el catálogo y visibilidad del Apartado C:** `INS-012` tenía `stockDisponible: -4` en `inventory.json` cuando el estudiante definió no tener productos con stock negativo, y el filtro dedicado `soloBajoMinimo` + un simulador interactivo de impacto por insumo faltante no estaban expuestos directamente en el panel principal.
 
 ---
 
@@ -76,7 +80,11 @@ Se acordó inicializar Astro + Tailwind CSS v4.3 y generar el esquema TypeScript
 5. **Endurecimiento en auditoría final (Etapa 5):**
    - Se alineó la sexta tarjeta KPI (`Con alertas` con su conteo real `11` y detalle de `bajoMinimo`).
    - Se agregó `nombreDe(raw)` en `inventoryEngine.ts` (`'Artículo sin nombre'` + alerta `REGISTRO_INCOMPLETO` si falta `nombre`).
-   - Se añadió el sufijo `(parcial — faltan datos válidos)` al resumen de costo en `consoleRenderers.ts` cuando `!costoConfiable`, y se cubrió el caso malformado en `tests/inventoryEngine.test.ts` (31 pruebas en total).
+   - Se añadió el sufijo `(parcial — faltan datos válidos)` al resumen de costo en `consoleRenderers.ts` cuando `!costoConfiable`, y se cubrió el caso malformado en `tests/inventoryEngine.test.ts`.
+6. **Eliminación de stocks negativos y panel completo del Apartado C:**
+   - Se actualizó `INS-012` a `stockDisponible: 0` en `inventory.json` (verificado por test: cero stocks negativos en el catálogo, manteniendo la normalización defensiva en `inventoryEngine.ts` probada con un caso sintético).
+   - Se agregó el filtro `soloBajoMinimo` (`#low-stock-toggle` y acción rápida desde el panel).
+   - Se amplió `CriticalAlertsPanel.astro` para mostrar de forma explícita y reutilizable los 7 puntos del Apartado C, incluyendo rango/totales de costos individuales, lista de kits acumulados y un simulador interactivo de impacto en cascada (`#impact-sim-select`) que reutiliza `renderImpactList` de `consoleRenderers.ts` (34 pruebas en total).
 
 ---
 
@@ -86,7 +94,7 @@ Se acordó inicializar Astro + Tailwind CSS v4.3 y generar el esquema TypeScript
 - **Datos crudos tolerantes vs. dominio analizado (`src/types/inventory.ts`):** Separar `RawArticle` de `AnalyzedArticle` permite recibir registros corruptos o incompletos del JSON sin fallar en tiempo de ejecución y aislar toda la normalización en `analyzeInventory`.
 - **Grafo con DFS para ciclos y BFS para impacto (`src/lib/inventoryEngine.ts`):** El recorrido DFS con pila de ancestros (`path`) corta cualquier ciclo antes de entrar en recursión infinita y reconstruye la ruta exacta (`A → B → A`). Sobre las aristas inversas reales (`parentsOf`), un BFS calcula tanto los dependientes directos (profundidad 1) como los indirectos (profundidad `>= 2`).
 - **Serialización estática segura en `src/pages/index.astro`:** El análisis se calcula en compilación y se incrusta en `<script type="application/json">` escapando `<` como `\u003c`, evitando peticiones extra y garantizando coherencia inmediata entre KPIs, alertas y tabla/tarjetas.
-- **Validación automática + prueba en navegador real:** `Vitest` verifica de forma determinista las 31 reglas y casos borde (incluyendo simulación de artículos agregados en caliente), complementado con pruebas reales de interacción y diseño responsive en navegador.
+- **Validación automática + prueba en navegador real:** `Vitest` verifica de forma determinista las 34 reglas y casos borde (incluyendo simulación de artículos agregados en caliente), complementado con pruebas reales de interacción y diseño responsive en navegador.
 
 ---
 

@@ -7,7 +7,15 @@ export function filterAndSortArticles(
   articulos: AnalyzedArticle[],
   options: InventoryFilterOptions = {},
 ): AnalyzedArticle[] {
-  const { query, categoria, estado, soloAlertas, sortBy = 'nombre', sortDir = 'asc' } = options;
+  const {
+    query,
+    categoria,
+    estado,
+    soloAlertas,
+    soloBajoMinimo,
+    sortBy = 'nombre',
+    sortDir = 'asc',
+  } = options;
   const q = (query ?? '').trim().toLowerCase();
 
   const filtered = articulos.filter((a) => {
@@ -15,6 +23,7 @@ export function filterAndSortArticles(
     if (categoria && categoria !== 'todas' && a.categoria !== categoria) return false;
     if (estado && estado !== 'todos' && a.estadoDisponibilidad !== estado) return false;
     if (soloAlertas && a.alertas.length === 0) return false;
+    if (soloBajoMinimo && !a.stockBajoMinimo) return false;
     return true;
   });
 

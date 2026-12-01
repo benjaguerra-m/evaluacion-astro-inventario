@@ -1,82 +1,155 @@
 ---
-import type { AnalyzedArticle } from '../types/inventory';
-import { ICONS } from '../lib/uiMeta';
+import type { AnalyzedArticle, InventorySummary } from '../types/inventory';
+import { ICONS, formatCurrency } from '../lib/uiMeta';
 
 interface Props {
   articulos: AnalyzedArticle[];
+  summary: InventorySummary;
+  moneda: string;
 }
-const { articulos } = Astro.props;
+const { articulos, summary, moneda } = Astro.props;
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const individualCostos = articulos
+  .filter((a) => !a.esCompuesto && a.costoIndividual !== null)
+  .map((a) => a.costoIndividual as number);
+const minCost = individualCostos.length ? Math.min(...individualCostos) : 0;
+const maxCost = individualCostos.length ? Math.max(...individualCostos) : 0;
 
 const groups = [
   {
-    title: 'Dependencias circulares', icon: ICONS.cycle, empty: 'Sin ciclos detectados.',
+    title: 'Stock inferior al mínimo',
+    icon: ICONS.alert,
+    empty: 'Ningún artículo bajo el mínimo.',
+    action: { attr: 'data-filter-low-stock', label: 'Filtrar lista →' },
     items: articulos
-      .filter((a) => a.ciclosDetectados.length > 0)
-      .map((a) => ({ id: a.id, detail: a.ciclosDetectados[0]!.join(' → ') })),
+      .filter((a) => a.stockBajoMinimo)
+      .map((a) => ({ id: a.id, detail: `${a.stockDisponible} / mín. ${a.stockMinimo}` })),
   },
   {
-    title: 'Dependencias inexistentes', icon: ICONS.missing, empty: 'Sin dependencias faltantes.',
+    title: 'Sin disponibilidad / Fuera de stock',
+    icon: ICONS.missing,
+    empty: 'Todos los artículos tienen disponibilidad.',
+    items: articulos
+      .filter((a) => a.estadoDisponibilidad === 'Sin disponibilidad' || a.estadoDisponibilidad === 'Fuera de stock')
+      .map((a) => ({ id: a.id, detail: a.estadoDisponibilidad })),
+  },
+  {
+    title: 'Costos individuales y de kits',
+    icon: ICONS.cards,
+    empty: 'Sin kits o compuestos.',
+    summaryLine: `${individualCostos.length} individuales (${formatCurrency(minCost, moneda)} – ${formatCurrency(maxCost, moneda)} · total ${formatCurrency(summary.valorTotalIndividuales, moneda)})`,
+    items: articulos
+      .filter((a) => a.esCompuesto)
+      .map((a) => ({
+        id: a.id,
+        detail: `${a.costoAcumulado === null ? '—' : formatCurrency(a.costoAcumulado, moneda)}${a.costoConfiable ? '' : ' (parcial)'}`,
+      })),
+  },
+  {
+    title: 'Dependencias faltantes',
+    icon: ICONS.missing,
+    empty: 'Sin dependencias faltantes.',
     items: articulos
       .filter((a) => a.dependenciasFaltantes.length > 0)
       .map((a) => ({ id: a.id, detail: `falta ${a.dependenciasFaltantes.join(', ')}` })),
   },
   {
-    title: 'Datos corruptos o inválidos', icon: ICONS.corrupt, empty: 'Sin datos inválidos.',
+    title: 'Dependencias circulares',
+    icon: ICONS.cycle,
+    empty: 'Sin ciclos detectados.',
+    items: articulos
+      .filter((a) => a.ciclosDetectados.length > 0)
+      .map((a) => ({ id: a.id, detail: a.ciclosDetectados[0]!.join(' → ') })),
+  },
+  {
+    title: 'Datos inválidos del origen',
+    icon: ICONS.corrupt,
+    empty: 'Sin datos inválidos.',
     items: articulos
       .filter((a) => a.alertas.some((x) => x.code === 'STOCK_INVALIDO' || x.code === 'COSTO_INVALIDO'))
       .map((a) => ({ id: a.id, detail: a.stockValido ? 'costo inválido' : 'stock inválido' })),
   },
-  {
-    title: 'Impacto activo en cascada', icon: ICONS.cascade, empty: 'Sin impactos activos.',
-    items: articulos
-      .filter((a) => a.afectaAOtrosActualmente)
-      .map((a) => {
-        const directos = a.impactoSiFalta.filter((i) => i.nivel === 'directo').length;
-        const indirectos = a.impactoSiFalta.length - directos;
-        return {
-          id: a.id,
-          detail: `bloquea ${plural(a.impactoSiFalta.length, 'artículo', 'artículos')} (${plural(directos, 'directo', 'directos')}, ${plural(indirectos, 'indirecto', 'indirectos')})`,
-        };
-      }),
-  },
 ];
+
+const insumosConDependientes = articulos.filter((a) => a.impactoSiFalta.length > 0);
+const defaultImpactId =
+  insumosConDependientes.find((a) => a.afectaAOtrosActualmente)?.id ?? insumosConDependientes[0]?.id ?? '';
 
 const chip =
   'inline-flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-left text-xs hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-slate-900';
 ---
 
-<details open class="rounded-xl border border-red-200 bg-red-50/60 shadow-xs">
-  <summary class="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-red-800">
-    <span class="inline-flex items-center gap-2" set:html={`${ICONS.alert}Centro de alertas críticas`} />
-    <span class="ml-2 font-normal text-red-700/80">
-      ({groups.map((g) => `${g.items.length} ${g.title.toLowerCase()}`).join(' · ')})
+<details open class="rounded-xl border border-slate-200 bg-white shadow-xs">
+  <summary class="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-900">
+    <span class="inline-flex items-center gap-2" set:html={`${ICONS.alert}Análisis de inventario y alertas críticas`} />
+    <span class="ml-2 font-normal text-slate-600">
+      ({summary.bajoMinimo} bajo mínimo · {summary.sinDisponibilidad + summary.fueraDeStock} sin stock/faltante ·{' '}
+      {summary.conDependenciasFaltantes} dep. faltantes · {summary.conDependenciasCirculares} ciclos)
     </span>
   </summary>
-  <p class="px-4 pb-2 text-xs text-slate-600">
-    Hacé clic en cualquier elemento para abrir su ficha técnica y ver la causa.
-  </p>
-  <div class="grid gap-4 px-4 pb-4 md:grid-cols-2">
-    {
-      groups.map((g) => (
-        <div>
-          <h3 class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
-            <Fragment set:html={g.icon} />
-            {g.title}
-            <span class="font-normal text-slate-400">({g.items.length})</span>
-          </h3>
-          <div class="flex flex-wrap gap-2">
-            {g.items.length === 0 && <p class="text-xs text-slate-500">{g.empty}</p>}
-            {g.items.map((item) => (
-              <button type="button" data-open-detail={item.id} class={chip}>
-                <span class="font-mono font-semibold">{item.id}</span>
-                <span class="min-w-0 break-words text-slate-600">{item.detail}</span>
-              </button>
-            ))}
+
+  <div class="space-y-4 border-t border-slate-100 px-4 py-4">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {
+        groups.map((g) => (
+          <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <h3 class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                <Fragment set:html={g.icon} />
+                {g.title}
+                <span class="font-normal text-slate-400">({g.items.length})</span>
+              </h3>
+              {g.action && g.items.length > 0 && (
+                <button
+                  type="button"
+                  {...{ [g.action.attr]: '' }}
+                  class="text-[11px] font-medium text-sky-700 underline hover:text-sky-900"
+                >
+                  {g.action.label}
+                </button>
+              )}
+            </div>
+            {g.summaryLine && <p class="mb-2 text-xs text-slate-600">{g.summaryLine}</p>}
+            <div class="flex flex-wrap gap-1.5">
+              {g.items.length === 0 && <p class="text-xs text-slate-500">{g.empty}</p>}
+              {g.items.map((item) => (
+                <button type="button" data-open-detail={item.id} class={chip}>
+                  <span class="font-mono font-semibold">{item.id}</span>
+                  <span class="min-w-0 break-words text-slate-600">{item.detail}</span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-      ))
-    }
+        ))
+      }
+    </div>
+
+    <div class="rounded-lg border border-orange-200 bg-orange-50/50 p-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-orange-900">
+          <Fragment set:html={ICONS.cascade} />
+          Impacto cuando falta un insumo (directos e indirectos)
+        </h3>
+        {
+          insumosConDependientes.length > 0 && (
+            <label class="flex items-center gap-2 text-xs text-slate-700">
+              <span>Simular falta de:</span>
+              <select
+                id="impact-sim-select"
+                class="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-slate-900"
+              >
+                {insumosConDependientes.map((a) => (
+                  <option value={a.id} selected={a.id === defaultImpactId}>
+                    {a.id} — {a.nombre.slice(0, 48)}
+                    {a.afectaAOtrosActualmente ? ' (FALTANTE HOY)' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )
+        }
+      </div>
+      <div id="impact-sim-output" class="mt-2"></div>
+    </div>
   </div>
 </details>

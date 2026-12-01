@@ -52,7 +52,7 @@ const metaPill = 'rounded-full border border-slate-200 bg-white px-2.5 py-1';
     </ul>
 
     <KpiCards summary={analysis.summary} moneda={analysis.meta.moneda} conAlertas={conAlertas} />
-    <CriticalAlertsPanel articulos={analysis.articulos} />
+    <CriticalAlertsPanel articulos={analysis.articulos} summary={analysis.summary} moneda={analysis.meta.moneda} />
     <ConsoleControls
       categorias={analysis.categorias}
       estados={analysis.estadosDisponibles}

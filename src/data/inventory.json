@@ -127,7 +127,7 @@
       "categoria": "Conectores",
       "tipo": "insumo",
       "costoUnitario": 12,
-      "stockDisponible": -4,
+      "stockDisponible": 0,
       "stockMinimo": 3,
       "estadoDeclarado": "Disponible"
     },

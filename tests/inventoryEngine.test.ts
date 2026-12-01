@@ -56,14 +56,30 @@ describe('Regla 2 — Escasez y datos inválidos', () => {
     expect(a.estadoDisponibilidad).toBe('Disponibilidad en riesgo');
     expect(a.stockBajoMinimo).toBe(false);
   });
-  it('stock negativo se normaliza a 0 y queda Inválido', () => {
+  it('INS-012 sin stock (0) y bajo el mínimo (0 < 3) queda Sin disponibilidad sin valores negativos', () => {
     const a = get('INS-012');
-    expect(a.stockRaw).toBe(-4);
+    expect(a.stockRaw).toBe(0);
+    expect(a.stockDisponible).toBe(0);
+    expect(a.stockValido).toBe(true);
+    expect(a.stockBajoMinimo).toBe(true);
+    expect(a.estadoDisponibilidad).toBe('Sin disponibilidad');
+    expect(codes('INS-012')).toContain('SIN_STOCK');
+    expect(codes('INS-012')).toContain('STOCK_BAJO_MINIMO');
+    expect(codes('INS-012')).toContain('ESTADO_INCONSISTENTE');
+  });
+  it('defensivo: si una fuente externa envía stock negativo, lo normaliza a 0 y marca Inválido', () => {
+    const ext = { ...data.articulos[0]!, id: 'EXT-NEG', stockDisponible: -4 } as RawArticle;
+    const r = analyzeInventory({ ...data, articulos: [...data.articulos, ext] });
+    const a = r.porId['EXT-NEG']!;
     expect(a.stockDisponible).toBe(0);
     expect(a.stockValido).toBe(false);
     expect(a.estadoDisponibilidad).toBe('Inválido');
-    expect(codes('INS-012')).toContain('STOCK_INVALIDO');
-    expect(codes('INS-012')).toContain('ESTADO_INCONSISTENTE');
+    expect(a.alertas.map((x) => x.code)).toContain('STOCK_INVALIDO');
+  });
+  it('ningún artículo del catálogo JSON tiene stock negativo', () => {
+    expect(
+      data.articulos.every((a) => typeof a.stockDisponible !== 'number' || a.stockDisponible >= 0),
+    ).toBe(true);
   });
   it('stock no numérico → Inválido y relación inversa inconsistente', () => {
     const a = get('INS-023');
@@ -242,6 +258,12 @@ describe('Filtros y ordenamiento', () => {
     const r = filterAndSortArticles(res.articulos, { soloAlertas: true });
     expect(r.every((a) => a.alertas.length > 0)).toBe(true);
     expect(r.find((a) => a.id === 'INS-001')).toBeUndefined();
+  });
+  it('soloBajoMinimo filtra exclusivamente artículos con stock inferior al mínimo', () => {
+    const r = filterAndSortArticles(res.articulos, { soloBajoMinimo: true });
+    expect(r.length).toBe(res.summary.bajoMinimo);
+    expect(r.every((a) => a.stockBajoMinimo)).toBe(true);
+    expect(r.map((a) => a.id).sort()).toEqual(['INS-004', 'INS-005', 'INS-006', 'INS-012', 'INS-023']);
   });
   it('ordena por costo con nulos siempre al final', () => {
     const asc = filterAndSortArticles(res.articulos, { sortBy: 'costo', sortDir: 'asc' });

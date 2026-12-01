@@ -175,6 +175,7 @@ export interface InventoryFilterOptions {
   categoria?: string;
   estado?: AvailabilityStatus | 'todos';
   soloAlertas?: boolean;
+  soloBajoMinimo?: boolean;
   sortBy?: SortField;
   sortDir?: SortDirection;
 }
