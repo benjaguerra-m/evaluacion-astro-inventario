@@ -1,0 +1,75 @@
+---
+import Layout from '../layouts/Layout.astro';
+import KpiCards from '../components/KpiCards.astro';
+import CriticalAlertsPanel from '../components/CriticalAlertsPanel.astro';
+import ConsoleControls from '../components/ConsoleControls.astro';
+import ArticleDetailModal from '../components/ArticleDetailModal.astro';
+import inventoryData from '../data/inventory.json';
+import { analyzeInventory } from '../lib/inventoryEngine';
+import { STATUS_META } from '../lib/uiMeta';
+import type { AvailabilityStatus, RawInventoryResponse } from '../types/inventory';
+
+const analysis = analyzeInventory(inventoryData as unknown as RawInventoryResponse);
+const serialized = JSON.stringify(analysis).replace(/</g, '\\u003c');
+
+const countsByStatus = Object.fromEntries(
+  analysis.estadosDisponibles.map((e) => [
+    e,
+    analysis.articulos.filter((a) => a.estadoDisponibilidad === e).length,
+  ]),
+) as Record<AvailabilityStatus, number>;
+const conAlertas = analysis.articulos.filter((a) => a.alertas.length > 0).length;
+
+const metaPill = 'rounded-full border border-slate-200 bg-white px-2.5 py-1';
+---
+
+<Layout title="Consola Inteligente de Inventario y Dependencias">
+  <main class="mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold tracking-tight">Consola Inteligente de Inventario y Dependencias</h1>
+        <p class="text-sm text-slate-600">
+          Equipamiento técnico, kits de electrónica y diagnóstico de campo. El estado calculado manda sobre el declarado.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs text-slate-600">
+        <span class={metaPill}>API v{analysis.meta.apiVersion}</span>
+        <span class={metaPill}>Moneda: {analysis.meta.moneda}</span>
+        <span class={`${metaPill} max-w-full break-words`}>{analysis.meta.source}</span>
+      </div>
+    </header>
+
+    <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600" aria-label="Leyenda de estados">
+      {
+        analysis.estadosDisponibles.map((e) => (
+          <li class="inline-flex items-center gap-1.5">
+            <span class={`size-2.5 rounded-full ${STATUS_META[e].dotClass}`} />
+            <strong class="font-semibold text-slate-700">{e}:</strong>
+            {STATUS_META[e].hint}
+          </li>
+        ))
+      }
+    </ul>
+
+    <KpiCards summary={analysis.summary} moneda={analysis.meta.moneda} conAlertas={conAlertas} />
+    <CriticalAlertsPanel articulos={analysis.articulos} />
+    <ConsoleControls
+      categorias={analysis.categorias}
+      estados={analysis.estadosDisponibles}
+      countsByStatus={countsByStatus}
+      total={analysis.articulos.length}
+    />
+
+    <div id="table-view-container"></div>
+    <div id="cards-view-container" hidden></div>
+    <div id="empty-state" hidden class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center"></div>
+  </main>
+
+  <ArticleDetailModal />
+
+  <script id="inventory-analysis-data" type="application/json" set:html={serialized} />
+  <script>
+    import { initInventoryConsole } from '../lib/consoleClient';
+    initInventoryConsole();
+  </script>
+</Layout>

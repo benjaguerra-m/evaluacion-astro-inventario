@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+dialog::backdrop {
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+html {
+  scrollbar-gutter: stable;
+}

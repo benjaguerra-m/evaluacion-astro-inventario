@@ -1,0 +1,82 @@
+---
+import type { AnalyzedArticle } from '../types/inventory';
+import { ICONS } from '../lib/uiMeta';
+
+interface Props {
+  articulos: AnalyzedArticle[];
+}
+const { articulos } = Astro.props;
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+const groups = [
+  {
+    title: 'Dependencias circulares', icon: ICONS.cycle, empty: 'Sin ciclos detectados.',
+    items: articulos
+      .filter((a) => a.ciclosDetectados.length > 0)
+      .map((a) => ({ id: a.id, detail: a.ciclosDetectados[0]!.join(' → ') })),
+  },
+  {
+    title: 'Dependencias inexistentes', icon: ICONS.missing, empty: 'Sin dependencias faltantes.',
+    items: articulos
+      .filter((a) => a.dependenciasFaltantes.length > 0)
+      .map((a) => ({ id: a.id, detail: `falta ${a.dependenciasFaltantes.join(', ')}` })),
+  },
+  {
+    title: 'Datos corruptos o inválidos', icon: ICONS.corrupt, empty: 'Sin datos inválidos.',
+    items: articulos
+      .filter((a) => a.alertas.some((x) => x.code === 'STOCK_INVALIDO' || x.code === 'COSTO_INVALIDO'))
+      .map((a) => ({ id: a.id, detail: a.stockValido ? 'costo inválido' : 'stock inválido' })),
+  },
+  {
+    title: 'Impacto activo en cascada', icon: ICONS.cascade, empty: 'Sin impactos activos.',
+    items: articulos
+      .filter((a) => a.afectaAOtrosActualmente)
+      .map((a) => {
+        const directos = a.impactoSiFalta.filter((i) => i.nivel === 'directo').length;
+        const indirectos = a.impactoSiFalta.length - directos;
+        return {
+          id: a.id,
+          detail: `bloquea ${plural(a.impactoSiFalta.length, 'artículo', 'artículos')} (${plural(directos, 'directo', 'directos')}, ${plural(indirectos, 'indirecto', 'indirectos')})`,
+        };
+      }),
+  },
+];
+
+const chip =
+  'inline-flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-left text-xs hover:border-slate-400 focus-visible:outline-2 focus-visible:outline-slate-900';
+---
+
+<details open class="rounded-xl border border-red-200 bg-red-50/60 shadow-xs">
+  <summary class="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-red-800">
+    <span class="inline-flex items-center gap-2" set:html={`${ICONS.alert}Centro de alertas críticas`} />
+    <span class="ml-2 font-normal text-red-700/80">
+      ({groups.map((g) => `${g.items.length} ${g.title.toLowerCase()}`).join(' · ')})
+    </span>
+  </summary>
+  <p class="px-4 pb-2 text-xs text-slate-600">
+    Hacé clic en cualquier elemento para abrir su ficha técnica y ver la causa.
+  </p>
+  <div class="grid gap-4 px-4 pb-4 md:grid-cols-2">
+    {
+      groups.map((g) => (
+        <div>
+          <h3 class="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <Fragment set:html={g.icon} />
+            {g.title}
+            <span class="font-normal text-slate-400">({g.items.length})</span>
+          </h3>
+          <div class="flex flex-wrap gap-2">
+            {g.items.length === 0 && <p class="text-xs text-slate-500">{g.empty}</p>}
+            {g.items.map((item) => (
+              <button type="button" data-open-detail={item.id} class={chip}>
+                <span class="font-mono font-semibold">{item.id}</span>
+                <span class="min-w-0 break-words text-slate-600">{item.detail}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</details>

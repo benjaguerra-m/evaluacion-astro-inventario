@@ -1,0 +1,66 @@
+---
+import type { InventorySummary } from '../types/inventory';
+import { STATUS_META, formatCurrency } from '../lib/uiMeta';
+
+interface Props {
+  summary: InventorySummary;
+  moneda: string;
+  conAlertas: number;
+}
+const { summary, moneda, conAlertas } = Astro.props;
+
+const neutral = { border: 'border-slate-200', text: 'text-slate-900', dot: '' };
+const tone = (s: keyof typeof STATUS_META) => ({
+  border: STATUS_META[s].kpiBorder,
+  text: STATUS_META[s].kpiText,
+  dot: STATUS_META[s].dotClass,
+});
+
+const cards = [
+  {
+    key: 'all', attr: { 'data-kpi-reset': '' }, label: 'Total artículos', value: summary.totalArticulos,
+    sub: `${summary.totalKitsYCompuestos} kits/compuestos`, ...neutral,
+  },
+  {
+    key: 'Disponible', attr: { 'data-kpi-estado': 'Disponible' }, label: 'Disponibles', value: summary.disponibles,
+    sub: 'Stock de 5 o más', ...tone('Disponible'),
+  },
+  {
+    key: 'Disponibilidad en riesgo', attr: { 'data-kpi-estado': 'Disponibilidad en riesgo' }, label: 'En riesgo',
+    value: summary.enRiesgo, sub: 'Quedan 1 a 4', ...tone('Disponibilidad en riesgo'),
+  },
+  {
+    key: 'Sin disponibilidad', attr: { 'data-kpi-estado': 'Sin disponibilidad' }, label: 'Sin disponibilidad',
+    value: summary.sinDisponibilidad, sub: `+ ${summary.fueraDeStock} fuera de stock`, ...tone('Sin disponibilidad'),
+  },
+  {
+    key: 'Inválido', attr: { 'data-kpi-estado': 'Inválido' }, label: 'Inválidos', value: summary.invalidos,
+    sub: `${summary.conDependenciasCirculares} ciclos · ${summary.conDependenciasFaltantes} faltantes`, ...tone('Inválido'),
+  },
+  {
+    key: 'alertas', attr: { 'data-kpi-alertas': 'true' }, label: 'Con alertas', value: conAlertas,
+    sub: `${summary.bajoMinimo} bajo mín. · Indiv.: ${formatCurrency(summary.valorTotalIndividuales, moneda)}`, ...neutral,
+  },
+];
+---
+
+<section aria-label="Indicadores" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  {
+    cards.map((c) => (
+      <button
+        type="button"
+        {...c.attr}
+        data-kpi-card={c.key}
+        class={`group text-left rounded-xl border bg-white p-4 shadow-xs transition hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${c.border}`}
+      >
+        <p class={`flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide ${c.text}`}>
+          {c.dot && <span class={`size-2 rounded-full ${c.dot}`} />}
+          {c.label}
+        </p>
+        <p class={`mt-1 text-3xl font-bold tabular-nums ${c.text}`}>{c.value}</p>
+        <p class="mt-1 text-xs text-slate-500">{c.sub}</p>
+        <p class="mt-1 text-[11px] font-medium text-slate-400 opacity-0 transition group-hover:opacity-100">Filtrar →</p>
+      </button>
+    ))
+  }
+</section>

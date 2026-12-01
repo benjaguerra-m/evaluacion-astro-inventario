@@ -1,0 +1,295 @@
+{
+  "apiVersion": "1.0",
+  "generatedAt": "2026-12-01T14:00:00-03:00",
+  "source": "Sistema de Inventario - Equipamiento Técnico y Diagnóstico de Campo",
+  "moneda": "USD",
+  "articulos": [
+    {
+      "id": "INS-001",
+      "nombre": "Multímetro Digital True-RMS",
+      "descripcion": "Multímetro de banco y campo con medición True-RMS.",
+      "categoria": "Medición",
+      "tipo": "insumo",
+      "costoUnitario": 85,
+      "stockDisponible": 18,
+      "stockMinimo": 4,
+      "compatibilidades": ["INS-005", "CNT-010"]
+    },
+    {
+      "id": "INS-002",
+      "nombre": "Cautín Regulado 60W",
+      "descripcion": "Cautín con control de temperatura.",
+      "categoria": "Soldadura",
+      "tipo": "insumo",
+      "costoUnitario": 42,
+      "stockDisponible": 12,
+      "stockMinimo": 3,
+      "compatibilidades": ["INS-003", "CNT-010"]
+    },
+    {
+      "id": "INS-003",
+      "nombre": "Rollo de Estaño 60/40 250g",
+      "descripcion": "Estaño con núcleo de resina.",
+      "categoria": "Soldadura",
+      "tipo": "insumo",
+      "costoUnitario": 14,
+      "stockDisponible": 30,
+      "stockMinimo": 5,
+      "compatibilidades": ["INS-002"]
+    },
+    {
+      "id": "INS-004",
+      "nombre": "Pinza Amperimétrica Digital",
+      "descripcion": "Pinza para medición de corriente sin contacto.",
+      "categoria": "Medición",
+      "tipo": "herramienta",
+      "costoUnitario": 110,
+      "stockDisponible": 2,
+      "stockMinimo": 4
+    },
+    {
+      "id": "INS-005",
+      "nombre": "Puntas de Prueba Blindadas CAT-III",
+      "descripcion": "Juego de puntas de prueba de seguridad.",
+      "categoria": "Medición",
+      "tipo": "insumo",
+      "costoUnitario": 18,
+      "stockDisponible": 0,
+      "stockMinimo": 4,
+      "estadoDeclarado": "Disponible"
+    },
+    {
+      "id": "INS-006",
+      "nombre": "Juego de Destornilladores Aislados 1000V",
+      "descripcion": "Set de destornilladores aislados para trabajo eléctrico.",
+      "categoria": "Herramientas manuales",
+      "tipo": "herramienta",
+      "costoUnitario": 35,
+      "stockDisponible": 6,
+      "stockMinimo": 10
+    },
+    {
+      "id": "INS-007",
+      "nombre": "Fusible Cerámico Ultrarrápido SMD 250mA",
+      "descripcion": "Fusible de reposición para equipos de medición.",
+      "categoria": "Componentes",
+      "tipo": "insumo",
+      "costoUnitario": 0.05,
+      "stockDisponible": 450,
+      "stockMinimo": 50
+    },
+    {
+      "id": "INS-008",
+      "nombre": "Analizador de Espectro RF Portátil 6GHz",
+      "descripcion": "Analizador portátil de radiofrecuencia.",
+      "categoria": "Radiofrecuencia",
+      "tipo": "herramienta",
+      "costoUnitario": 185000,
+      "stockDisponible": 3,
+      "stockMinimo": 2
+    },
+    {
+      "id": "INS-009",
+      "nombre": "Fuente de Laboratorio Programable Triple Salida con Interfaz USB-C, Protección Contra Sobretensión y Registro Continuo de Curvas de Carga",
+      "descripcion": "Fuente de alimentación de laboratorio de tres canales independientes, con salidas programables por software a través de interfaz USB-C, protección contra sobretensión, sobrecorriente y cortocircuito en cada canal, pantalla gráfica a color para visualizar curvas de carga en tiempo real y memoria interna para el registro continuo de mediciones durante sesiones de prueba prolongadas. Incluye certificado de calibración, cables de salida de alta flexibilidad y software de control compatible con los principales sistemas operativos de escritorio.",
+      "categoria": "Alimentación",
+      "tipo": "insumo",
+      "costoUnitario": 320,
+      "stockDisponible": 9,
+      "stockMinimo": 3
+    },
+    {
+      "id": "CNT-010",
+      "nombre": "Estuche Semirrígido de Nylon",
+      "descripcion": "Estuche acolchado para kits estándar.",
+      "categoria": "Contenedores",
+      "tipo": "contenedor",
+      "costoUnitario": 25,
+      "stockDisponible": 20,
+      "stockMinimo": 4,
+      "compatibilidades": ["KIT-014", "KIT-015", "KIT-024"]
+    },
+    {
+      "id": "CNT-011",
+      "nombre": "Carcasa Rígida Hermética IP67 Heavy-Duty",
+      "descripcion": "Carcasa estanca de alta resistencia para kits grandes.",
+      "categoria": "Contenedores",
+      "tipo": "contenedor",
+      "costoUnitario": 150,
+      "stockDisponible": 11,
+      "stockMinimo": 3,
+      "compatibilidades": ["KIT-016", "KIT-018", "KIT-019"]
+    },
+    {
+      "id": "INS-012",
+      "nombre": "Adaptador BNC a Banana",
+      "descripcion": "Adaptador para puntas de prueba.",
+      "categoria": "Conectores",
+      "tipo": "insumo",
+      "costoUnitario": 12,
+      "stockDisponible": -4,
+      "stockMinimo": 3,
+      "estadoDeclarado": "Disponible"
+    },
+    {
+      "id": "INS-013",
+      "nombre": "Módulo Sensor Térmico Infrarrojo",
+      "descripcion": "Sensor IR sin precio cargado en el origen.",
+      "categoria": "Sensores",
+      "tipo": "insumo",
+      "costoUnitario": null,
+      "stockDisponible": 7,
+      "stockMinimo": 2
+    },
+    {
+      "id": "KIT-014",
+      "nombre": "Kit Estándar de Soldadura Básica",
+      "descripcion": "Kit de soldadura para taller básico.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "estandar",
+      "stockDisponible": 8,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "INS-002", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-003", "cantidad": 2, "rol": "insumo" },
+        { "articuloId": "CNT-010", "cantidad": 1, "rol": "estuche" }
+      ]
+    },
+    {
+      "id": "KIT-015",
+      "nombre": "Kit Estándar de Medición de Campo",
+      "descripcion": "Kit de medición portátil para técnicos de campo.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "estandar",
+      "stockDisponible": 6,
+      "stockMinimo": 2,
+      "estadoDeclarado": "Disponible",
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-005", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "CNT-010", "cantidad": 1, "rol": "estuche" }
+      ]
+    },
+    {
+      "id": "KIT-016",
+      "nombre": "Kit Grande de Diagnóstico Industrial",
+      "descripcion": "Kit de diagnóstico para planta industrial.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "grande",
+      "stockDisponible": 7,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-006", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-009", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "CNT-011", "cantidad": 1, "rol": "carcasa" }
+      ]
+    },
+    {
+      "id": "CMP-017",
+      "nombre": "Subconjunto de Prueba Eléctrica",
+      "descripcion": "Conjunto de prueba reutilizable en kits mayores.",
+      "categoria": "Compuestos",
+      "tipo": "compuesto",
+      "stockDisponible": 10,
+      "stockMinimo": 2,
+      "perteneceAKits": ["KIT-018"],
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-005", "cantidad": 1, "rol": "insumo" }
+      ]
+    },
+    {
+      "id": "KIT-018",
+      "nombre": "Kit Grande de Mantenimiento de Subestaciones",
+      "descripcion": "Kit para mantenimiento de subestaciones eléctricas.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "grande",
+      "stockDisponible": 5,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "CMP-017", "cantidad": 1, "rol": "subkit" },
+        { "articuloId": "INS-006", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "CNT-011", "cantidad": 1, "rol": "carcasa" }
+      ]
+    },
+    {
+      "id": "KIT-019",
+      "nombre": "Kit Grande de Calibración Óptica",
+      "descripcion": "Kit con una dependencia que no existe en el catálogo.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "grande",
+      "stockDisponible": 5,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-999", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "CNT-011", "cantidad": 1, "rol": "carcasa" }
+      ]
+    },
+    {
+      "id": "KIT-020",
+      "nombre": "Kit Modular de Telemetría A",
+      "descripcion": "Kit con dependencia circular junto a CMP-021.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "estandar",
+      "stockDisponible": 9,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "CMP-021", "cantidad": 1, "rol": "subkit" },
+        { "articuloId": "INS-003", "cantidad": 1, "rol": "insumo" }
+      ]
+    },
+    {
+      "id": "CMP-021",
+      "nombre": "Módulo Enlace Telemetría B",
+      "descripcion": "Módulo que depende del kit que lo contiene (ciclo).",
+      "categoria": "Compuestos",
+      "tipo": "compuesto",
+      "stockDisponible": 8,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "KIT-020", "cantidad": 1, "rol": "subkit" },
+        { "articuloId": "INS-007", "cantidad": 2, "rol": "insumo" }
+      ]
+    },
+    {
+      "id": "INS-022",
+      "nombre": "Conector Genérico Sin Clasificar",
+      "costoUnitario": 6.5,
+      "stockDisponible": 14
+    },
+    {
+      "id": "INS-023",
+      "nombre": "Cable Coaxial RG-58 2m",
+      "descripcion": "Cable con stock cargado como texto y relación inversa inconsistente.",
+      "categoria": "Cables",
+      "tipo": "insumo",
+      "costoUnitario": 16,
+      "stockDisponible": "pendiente",
+      "stockMinimo": 4,
+      "perteneceAKits": ["KIT-999"]
+    },
+    {
+      "id": "KIT-024",
+      "nombre": "Kit Estándar de Inspección Rápida",
+      "descripcion": "Kit de inspección con un insumo en riesgo.",
+      "categoria": "Kits",
+      "tipo": "kit",
+      "tipoKit": "estandar",
+      "stockDisponible": 5,
+      "stockMinimo": 2,
+      "dependencias": [
+        { "articuloId": "INS-004", "cantidad": 1, "rol": "insumo" },
+        { "articuloId": "INS-007", "cantidad": 5, "rol": "insumo" },
+        { "articuloId": "CNT-010", "cantidad": 1, "rol": "estuche" }
+      ]
+    }
+  ]
+}
